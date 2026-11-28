@@ -1,61 +1,63 @@
-from constants import *
-from dsl import *
+import json
+from solvers import *
+
+def checkData(fun, data: dict):
+    for d in data:
+        parameters = d["parameters"]
+        output = d["output"]
+        env: dict = {}
+
+        for k, v in parameters.items():
+            env.update({k: eval(str(v), globals())})
+
+        globals().update(env)
+        output = eval(output, globals())
+
+        for k in env:
+            globals().pop(k, None)
+
+        O = fun(parameters)
+
+        #from cadquery.vis import show
+        #show(O)
+        #TODO: assert with heuristic between O and output
+
+def test_quickstart_simple_plate():
+    with open("data/training/quickstart_simple_plate.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    trainData = data["train"]
+    testData = data["test"]
+
+    checkData(solve_quickstart_simple_plate, trainData)
+    checkData(solve_quickstart_simple_plate, testData)
 
 def test_quickstart_add_the_holes():
-    height = 60.0
-    width = 80.0
-    thickness = 10.0
-    diameter = 22.0
+    with open("data/training/quickstart_add_the_holes.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
 
-    Wp = Workplane(PlaneStr.XY, ORIGIN3)
-    b = box(Wp, height, width, thickness)
-    f1 = faces(b, SelectorStr.DirectionMaxZ)
-    wp1 = workplane(f1, ZERO, F, CenterOption.CenterOfMass)
-    O = hole(wp1, diameter)
+    trainData = data["train"]
+    testData = data["test"]
 
-    #from cadquery.vis import show
-    #show(O)
+    checkData(solve_quickstart_add_the_holes, trainData)
+    checkData(solve_quickstart_add_the_holes, testData)
 
 def test_quickstart_more_holes():
-    height = 60.0
-    width = 80.0
-    thickness = 10.0
-    diameter = 22.0
-    padding = 12.0
+    with open("data/training/quickstart_more_holes.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
 
-    Wp = Workplane(PlaneStr.XY, ORIGIN3)
-    b = box(Wp, height, width, thickness)
-    f1 = faces(b, SelectorStr.DirectionMaxZ)
-    wp1 = workplane(f1, ZERO, F, CenterOption.CenterOfMass)
-    h = hole(wp1, diameter)
-    f2 = faces(h, SelectorStr.DirectionMaxZ)
-    wp2 = workplane(f2, ZERO, F, CenterOption.CenterOfMass)
-    r = rect(wp2, height - padding, width - padding, T, T)
-    v = vertices(r, SelectorStr.Default)
-    O = cboreHole(v, 2.4, 4.4, 2.1, NONE, T)
+    trainData = data["train"]
+    #testData = data["test"]
 
-    #from cadquery.vis import show
-    #show(O)
+    checkData(solve_quickstart_more_holes, trainData)
+    #checkData(solve_quickstart_more_holes, testData)
 
 def test_quickstart_filleting():
-    height = 60.0
-    width = 80.0
-    thickness = 10.0
-    diameter = 22.0
-    padding = 12.0
+    with open("data/training/quickstart_filleting.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
 
-    Wp = Workplane(PlaneStr.XY, ORIGIN3)
-    b = box(Wp, height, width, thickness)
-    f1 = faces(b, SelectorStr.DirectionMaxZ)
-    wp1 = workplane(f1, ZERO, F, CenterOption.CenterOfMass)
-    h = hole(wp1, diameter)
-    f2 = faces(h, SelectorStr.DirectionMaxZ)
-    wp2 = workplane(f2, ZERO, F, CenterOption.CenterOfMass)
-    r = rect(wp2, height - padding, width - padding, T, T)
-    v = vertices(r, SelectorStr.Default)
-    ch = cboreHole(v, 2.4, 4.4, 2.1, NONE, T)
-    e = edges(ch, SelectorStr.ParallelZ)
-    O = fillet(e, 10.0)
+    trainData = data["train"]
+    #testData = data["test"]
 
-    #from cadquery.vis import show
-    #show(O)
+    checkData(solve_quickstart_add_the_holes, trainData)
+    #checkData(solve_quickstart_add_the_holes, testData)

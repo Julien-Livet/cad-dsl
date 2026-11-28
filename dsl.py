@@ -50,3 +50,18 @@ def vector2(x: float, y: float) -> Vector2:
 
 def vector3(x: float, y: float, z: float) -> Vector3:
     return (x, y, z)
+
+def add(x: float, y: float) -> float:
+    return x + y
+
+def subtract(x: float, y: float) -> float:
+    return x - y
+
+def invert(x: float) -> float:
+    return -x
+
+def multiply(x: float, y: float) -> float:
+    return x * y
+
+def divide(x: float, y: float) -> float:
+    return x / y

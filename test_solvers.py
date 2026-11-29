@@ -1,5 +1,6 @@
 import json
 from solvers import *
+import utils
 
 def checkData(fun, data: dict):
     for d in data:
@@ -18,9 +19,16 @@ def checkData(fun, data: dict):
 
         O = fun(parameters)
 
-        #from cadquery.vis import show
-        #show(O)
-        #TODO: assert with heuristic between O and output
+        pts, nrms = utils.shape_to_mesh_points_normals(
+            output.val(),
+            linear_deflection=0.5,
+            angular_deflection=0.3,
+            max_points=400,
+        )
+
+        metrics = utils.mesh_to_brep_normal_error(pts, nrms, O.val(), normal_weight=0.5)
+
+        assert(metrics["mean_dist"] < 0.1)
 
 def test_quickstart_simple_plate():
     with open("data/training/quickstart_simple_plate.json", "r", encoding="utf-8") as file:
@@ -59,5 +67,5 @@ def test_quickstart_filleting():
     trainData = data["train"]
     #testData = data["test"]
 
-    checkData(solve_quickstart_add_the_holes, trainData)
-    #checkData(solve_quickstart_add_the_holes, testData)
+    checkData(solve_quickstart_filleting, trainData)
+    #checkData(solve_quickstart_filleting, testData)
